@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Чек {{ invoice_id }}</title>
+  <style>
+    @font-face {
+      font-family: "DejaVu Sans";
+      src: url("../fonts/DejaVuSans.ttf");
+    }
+    @font-face {
+      font-family: "DejaVu Sans";
+      src: url("../fonts/DejaVuSans-Bold.ttf");
+      font-weight: 700;
+    }
+    @page { size: A4; margin: 14mm; }
+    body {
+      font-family: "DejaVu Sans", "Roboto", sans-serif;
+      color: #111;
+      font-size: 10.5pt;
+    }
+    .receipt {
+      width: 80mm;
+      margin: 0 auto;
+      padding: 5mm 4mm 6mm;
+      border: 0.7pt dashed #222;
+    }
+    .center { text-align: center; }
+    h1 { font-size: 13pt; margin: 1mm 0 0; }
+    .shop { font-size: 11pt; font-weight: 700; }
+    .small { font-size: 8.5pt; color: #333; }
+    .rule { border-top: 0.6pt dashed #222; margin: 3mm 0; }
+    table.lines { width: 100%; border-collapse: collapse; }
+    table.lines td { padding: 1mm 0; vertical-align: top; }
+    .sum { text-align: right; white-space: nowrap; padding-left: 2mm; }
+    .detail { font-size: 8.5pt; color: #333; }
+    .total { font-size: 13pt; font-weight: 700; }
+    .thanks { margin-top: 4mm; font-size: 10pt; }
+  </style>
+</head>
+<body>
+  <div class="receipt">
+    <div class="center">
+      <div class="small">Кассовый чек</div>
+      <div class="shop">{{ seller or "Продавец" }}</div>
+      {% if seller_inn %}<div class="small">ИНН {{ seller_inn }}</div>{% endif %}
+      {% if seller_address %}<div class="small">{{ seller_address }}</div>{% endif %}
+      <h1>№ {{ invoice_id }}</h1>
+      <div class="small">{{ date or "" }}</div>
+    </div>
+
+    <div class="rule"></div>
+
+    <table class="lines">
+      {% for item in items %}
+      <tr>
+        <td>
+          {{ item.name }}
+          <div class="detail">{{ item.qty_fmt }} {{ item.unit }} × {{ item.price_fmt }}</div>
+        </td>
+        <td class="sum">{{ item.total_fmt }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="2">Нет позиций</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <div class="rule"></div>
+
+    <table class="lines">
+      <tr>
+        <td class="total">Итого</td>
+        <td class="sum total">{{ total_fmt }}</td>
+      </tr>
+    </table>
+
+    {% if buyer %}
+    <div class="rule"></div>
+    <div class="small">Покупатель: {{ buyer }}</div>
+    {% if buyer_inn %}<div class="small">ИНН {{ buyer_inn }}</div>{% endif %}
+    {% endif %}
+
+    {% if comment %}
+    <div class="small" style="margin-top: 2mm;">{{ comment }}</div>
+    {% endif %}
+
+    <div class="center thanks">Спасибо за покупку</div>
+  </div>
+</body>
+</html>

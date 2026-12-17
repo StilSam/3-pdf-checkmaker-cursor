@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Счёт {{ invoice_id }}</title>
+  <style>
+    @font-face {
+      font-family: "DejaVu Sans";
+      src: url("../fonts/DejaVuSans.ttf");
+    }
+    @font-face {
+      font-family: "DejaVu Sans";
+      src: url("../fonts/DejaVuSans-Bold.ttf");
+      font-weight: 700;
+    }
+    @page { size: A4; margin: 16mm 14mm; }
+    body {
+      font-family: "DejaVu Sans", "Roboto", sans-serif;
+      font-size: 11pt;
+      color: #1c1c1c;
+      line-height: 1.45;
+    }
+    h1 { font-size: 22pt; margin: 0 0 1mm; }
+    .badge {
+      font-size: 9pt;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #555;
+    }
+    .meta { width: 100%; border-collapse: collapse; margin-top: 6mm; }
+    .meta td { vertical-align: top; }
+    .meta .right { text-align: right; }
+    .parties { width: 100%; border-collapse: separate; border-spacing: 4mm 0; margin: 7mm 0 2mm; }
+    .parties td { width: 50%; vertical-align: top; background: #f4f5f7; padding: 4mm; }
+    .label { font-size: 8pt; letter-spacing: 0.08em; text-transform: uppercase; color: #666; margin-bottom: 1mm; }
+    table.items { width: 100%; border-collapse: collapse; margin-top: 6mm; }
+    table.items th {
+      text-align: left;
+      font-size: 8pt;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #444;
+      border-bottom: 1.4pt solid #1c1c1c;
+      padding: 2mm 1.5mm;
+    }
+    table.items td { padding: 2.4mm 1.5mm; border-bottom: 0.4pt solid #ddd; vertical-align: top; }
+    .num { text-align: right; white-space: nowrap; }
+    .totals { width: 100%; margin-top: 4mm; border-collapse: collapse; }
+    .totals td { vertical-align: middle; }
+    .grand { font-size: 14pt; font-weight: 700; text-align: right; }
+    .comment { margin-top: 8mm; font-size: 10pt; }
+    .sign { width: 100%; margin-top: 18mm; border-collapse: collapse; }
+    .sign td { width: 50%; vertical-align: bottom; padding-right: 10mm; }
+    .line { border-bottom: 0.6pt solid #1c1c1c; height: 9mm; }
+    .hint { font-size: 8pt; color: #777; padding-top: 1mm; }
+  </style>
+</head>
+<body>
+  <div class="badge">Счёт на оплату</div>
+  <h1>№ {{ invoice_id }}</h1>
+  <table class="meta">
+    <tr>
+      <td>от {{ date or "—" }}</td>
+      <td class="right">Позиций: {{ items|length }}</td>
+    </tr>
+  </table>
+
+  <table class="parties">
+    <tr>
+      <td>
+        <div class="label">Поставщик</div>
+        <div><strong>{{ seller or "—" }}</strong></div>
+        {% if seller_inn %}<div>ИНН {{ seller_inn }}</div>{% endif %}
+        {% if seller_address %}<div>{{ seller_address }}</div>{% endif %}
+      </td>
+      <td>
+        <div class="label">Покупатель</div>
+        <div><strong>{{ buyer or "—" }}</strong></div>
+        {% if buyer_inn %}<div>ИНН {{ buyer_inn }}</div>{% endif %}
+        {% if buyer_address %}<div>{{ buyer_address }}</div>{% endif %}
+      </td>
+    </tr>
+  </table>
+
+  <table class="items">
+    <thead>
+      <tr>
+        <th class="num">№</th>
+        <th>Наименование</th>
+        <th class="num">Кол-во</th>
+        <th>Ед.</th>
+        <th class="num">Цена</th>
+        <th class="num">Сумма</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td class="num">{{ loop.index }}</td>
+        <td>{{ item.name }}</td>
+        <td class="num">{{ item.qty_fmt }}</td>
+        <td>{{ item.unit }}</td>
+        <td class="num">{{ item.price_fmt }}</td>
+        <td class="num">{{ item.total_fmt }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="6">Позиции не указаны</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <table class="totals">
+    <tr>
+      <td>К оплате</td>
+      <td class="grand">{{ total_fmt }}</td>
+    </tr>
+  </table>
+
+  {% if comment %}
+  <div class="comment"><strong>Примечание.</strong> {{ comment }}</div>
+  {% endif %}
+
+  <table class="sign">
+    <tr>
+      <td>
+        <div class="line"></div>
+        <div class="hint">Поставщик</div>
+      </td>
+      <td>
+        <div class="line"></div>
+        <div class="hint">Покупатель</div>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
